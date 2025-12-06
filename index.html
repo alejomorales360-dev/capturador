@@ -1,0 +1,706 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>App Consolidado</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: 'Segoe UI', Arial;
+  background: #f2f2f2;
+}
+
+/* ====== CONTENEDORES ====== */
+.pantalla {
+  display: none;
+  padding: 20px;
+}
+
+.visible {
+  display: block;
+}
+
+/* ====== LOGIN ====== */
+input, button, select {
+  width: 100%;
+  padding: 12px;
+  margin-top: 10px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  font-size: 16px;
+}
+
+button {
+  background: #0077b6;
+  color: #fff;
+  border: none;
+}
+
+/* ====== CARDS ====== */
+.card {
+  background: #fff;
+  padding: 16px;
+  border-radius: 10px;
+  margin-bottom: 15px;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+  font-size: 18px;
+  font-weight: 600;
+}
+.card:active {
+  background: #e1f5fe;
+}
+
+.fotoBox {
+  padding: 10px;
+  margin-bottom: 12px;
+  border-radius: 8px;
+  border-left: 6px solid red;
+  background: #f8d7da; /* rojo suave */
+}
+
+.fotoPendiente {
+  border-left-color: red;
+  background: #f8d7da;
+}
+
+.fotoIncompleta {
+  border-left-color: orange;
+  background: #fff3cd;
+}
+
+.fotoOK {
+  border-left-color: green;
+  background: #d4edda;
+}
+.selloBox {
+  background: #f2f2f2;
+  padding: 10px;
+  margin-bottom: 12px;
+  border-left: 6px solid #0077b6;
+  border-radius: 8px;
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- ================= LOGIN ================= -->
+<div id="pantallaLogin" class="pantalla visible">
+  <h2>Ingreso Supervisor</h2>
+  <label>RUT</label>
+  <input id="rut" placeholder="Ingrese su RUT">
+  <button onclick="login()">Ingresar</button>
+</div>
+
+<!-- ================= MENÚ ================= -->
+<div id="pantallaMenu" class="pantalla">
+  <h2>Menú Principal</h2>
+
+  <div class="card" onclick="ir('pantallaCodigo')">
+    📦 Consolidado con Código de Barras
+  </div>
+
+  <div class="card" onclick="ir('pantallaSinCodigo')">
+    📝 Consolidado sin Código de Barras
+  </div>
+
+  <div class="card" onclick="ir('pantallaResumen')">
+    📊 Resumen / Continuar Contenedores
+  </div>
+
+  <button onclick="logout()">Cerrar sesión</button>
+</div>
+
+<!-- ================= CONSOLIDADO CON CÓDIGO ================= -->
+<div id="pantallaCodigo" class="pantalla">
+  <h2>Con Código de Barras</h2>
+  <button onclick="ir('pantallaDatosContenedor')">Ingresar Datos del Contenedor</button>
+  <button onclick="ir('pantallaMenu')">Volver</button>
+</div>
+
+<!-- ================= CONSOLIDADO SIN CÓDIGO ================= -->
+<div id="pantallaSinCodigo" class="pantalla">
+  <h2>Sin Código de Barras</h2>
+  <button onclick="ir('pantallaDatosContenedor')">Ingresar Datos del Contenedor</button>
+  <button onclick="ir('pantallaMenu')">Volver</button>
+</div>
+
+<!-- ================= RESUMEN ================= -->
+<div id="pantallaResumen" class="pantalla">
+  <h2>Resumen de Contenedores</h2>
+  <div id="listaResumen"></div>
+  <button onclick="ir('pantallaMenu')">Volver</button>
+</div>
+
+<!-- ================= DATOS DEL CONTENEDOR ================= -->
+<div id="pantallaDatosContenedor" class="pantalla">
+  <h2>Datos del Contenedor</h2>
+
+  <!-- CLIENTE -->
+  <label>Cliente</label>
+  <select id="dc_cliente">
+    <option value="">Seleccione…</option>
+    <option>ARAUCO</option>
+    <option>FORACTION</option>
+    <option>JCE</option>
+    <option>CMPC</option>
+    <option>OCHOCO</option>
+    <option>CONSORCIO</option>
+    <option>INCHALAM</option>
+    <option>FORESTAL LEONERA</option>
+    <option>MASISA</option>
+  </select>
+
+  <!-- LÍNEA NAVIERA -->
+  <label>Línea Naviera</label>
+  <select id="dc_linea">
+    <option value="">Seleccione…</option>
+    <option>MAERSK</option>
+    <option>MSC</option>
+    <option>ONE</option>
+    <option>HAPAG-LLOYD</option>
+    <option>ZIM</option>
+    <option>COSCO</option>
+    <option>HYUNDAI</option>
+  </select>
+
+  <!-- CONTENEDOR DESGLOSADO -->
+  <label>Contenedor (Sigla - Numeración - Dígito)</label>
+
+  <div style="display:flex; gap:10px;">
+      <input id="cnt_sigla" maxlength="4" placeholder="MRKU" style="text-transform:uppercase;">
+      <input id="cnt_num" maxlength="6" placeholder="123456">
+      <input id="cnt_dv" maxlength="1" placeholder="7">
+  </div>
+
+  <!-- TARA -->
+  <label>Tara (kg)</label>
+  <input id="dc_tara" type="number">
+
+  <!-- MAX GROSS -->
+  <label>Max Gross (kg)</label>
+  <input id="dc_gross" type="number">
+
+  <!-- TIPO -->
+  <label>Tipo de Contenedor</label>
+  <select id="dc_tipo">
+    <option value="">Seleccione…</option>
+    <option value="4010">40' High Cube (4010)</option>
+    <option value="4000">40' STD (4000)</option>
+    <option value="2010">20' STD (2010)</option>
+  </select>
+
+  <button onclick="continuarCaptura()">Continuar</button>
+  <button onclick="ir('pantallaMenu')">Volver</button>
+</div>
+
+
+<!-- ================= CAPTURA LOTES ================= -->
+<div id="pantallaCapturaLotes" class="pantalla">
+  <h2>Captura de Lotes</h2>
+
+  <div id="resumenContenedor" style="background:#fff; padding:10px; border-radius:10px; margin-bottom:15px;">
+    <b>Cliente:</b> <span id="rc_cliente"></span><br>
+    <b>Contenedor:</b> <span id="rc_contenedor"></span><br>
+    <b>Tara:</b> <span id="rc_tara"></span><br>
+    <b>Max Gross:</b> <span id="rc_gross"></span><br>
+    <b>Tipo:</b> <span id="rc_tipo"></span>
+  </div>
+  <h3>📌 Escanear lote</h3>
+
+<input id="scannerInput"
+       placeholder="Escanee el código..."
+       autofocus
+       style="font-size:22px; padding:15px; font-weight:bold; text-align:center;">
+
+<p style="font-size:12px; color:#555;">
+  *Use el láser del dispositivo Zebra. Escaneo automático activo.*
+</p>
+
+  <div id="ultimoLote" style="background:#e3f2fd; padding:12px; border-radius:8px; margin-top:10px; display:none;">
+    <b>Lote:</b> <span id="ul_lote"></span><br>
+    <b>Entrega:</b> <span id="ul_entrega"></span><br>
+    <b>Peso:</b> <span id="ul_peso"></span> kg<br>
+    <b>Volumen:</b> <span id="ul_vol"></span> m³<br>
+  </div>
+
+  <h3>TOTALES</h3>
+  <div style="background:#fff; padding:12px; border-radius:8px;">
+    Lotes: <span id="tot_cant">0</span><br>
+    Peso total: <span id="tot_peso">0</span> kg<br>
+    Volumen total: <span id="tot_vol">0</span> m³
+  </div>
+<button onclick="mostrarResumenLotes()" 
+        style="background:#444; color:white; margin-bottom:15px;">
+    Ver resumen de lotes
+</button>
+
+<h3>📸 Fotos obligatorias</h3>
+
+<!-- CONTENEDOR VACÍO -->
+<div id="box_vacio" class="fotoBox fotoPendiente">
+  <label><b>Contenedor vacío (mínimo 1 foto)</b> — 
+    <span id="count_vacio">0/1</span></label>
+
+  <button onclick="agregarFoto('vacio')">📸 Agregar foto</button>
+  <div id="preview_vacio"></div>
+</div>
+
+<!-- CARGA -->
+<div id="box_carga" class="fotoBox fotoPendiente">
+  <label><b>Fotos de la carga (mínimo 2 fotos)</b> — 
+    <span id="count_carga">0/2</span></label>
+
+  <button onclick="agregarFoto('carga')">📸 Agregar foto</button>
+  <div id="preview_carga"></div>
+</div>
+
+<!-- CONTENEDOR COMPLETO -->
+<div id="box_completo" class="fotoBox fotoPendiente">
+  <label><b>Contenedor completo (mínimo 2 fotos)</b> — 
+    <span id="count_completo">0/2</span></label>
+
+  <button onclick="agregarFoto('completo')">📸 Agregar foto</button>
+  <div id="preview_completo"></div>
+</div>
+
+<!-- SELLO -->
+<h3>🔐 Sellos</h3>
+
+<div class="selloBox">
+    <label><b>Sello Línea (obligatorio)</b></label>
+    <input id="sello_linea" placeholder="Ej: MLCL5886548" style="font-size:18px; font-weight:bold;">
+</div>
+
+<div class="selloBox">
+    <label><b>Sello SAG (opcional)</b></label>
+    <input id="sello_sag" placeholder="Ej: SAG44587" style="font-size:18px;">
+</div>
+
+<div id="box_sello" class="fotoBox fotoPendiente">
+  <label><b>Contenedor con sello puesto (mínimo 2 fotos)</b> — 
+    <span id="count_sello">0/2</span></label>
+
+  <button onclick="agregarFoto('sello')">📸 Agregar foto</button>
+  <div id="preview_sello"></div>
+</div>
+
+
+
+  <button onclick="guardarParcial()">Guardar Parcial</button>
+  <button style="background:#006400;" onclick="guardarConsolidadoFinal()">Guardar Final</button>
+  <button onclick="ir('pantallaMenu')">Volver</button>
+  
+
+</div>
+<!-- Modal resumen -->
+<div id="modalResumen" 
+     style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; 
+            background:rgba(0,0,0,0.6); padding:30px; box-sizing:border-box;">
+  
+  <div style="background:white; padding:20px; border-radius:12px; max-height:90%; overflow:auto;">
+      <h3>Resumen de lotes ingresados</h3>
+      <table border="1" width="100%" style="border-collapse:collapse;">
+          <thead>
+              <tr>
+                  <th>Lote</th>
+                  <th>Entrega</th>
+                  <th>Peso</th>
+                  <th>Volumen</th>
+              </tr>
+          </thead>
+          <tbody id="tablaResumen"></tbody>
+      </table>
+
+      <button onclick="cerrarResumen()" 
+              style="margin-top:20px; background:#0077b6; color:white;">
+          Cerrar
+      </button>
+  </div>
+</div>
+
+<script>
+/* ---------------------------------------------------------
+   VARIABLES GLOBALES
+--------------------------------------------------------- */
+let datosCont = {};
+let registros = [];
+
+let fotos = {
+  vacio: [],
+  carga: [],
+  completo: [],
+  sello: []
+};
+
+const URL_GAS = "https://script.google.com/macros/s/AKfycbzUjuRPH5fYbttS7K7QOwMdjQw-ux3mp37Pl0O0R8RD-dZ0e6VT7nV5plw882Pkjr1V/exec";
+
+
+
+
+/* ---------------------------------------------------------
+   LOGIN / NAVEGACIÓN
+--------------------------------------------------------- */
+function login() {
+  const rut = document.getElementById("rut").value.trim();
+  if (!rut) return alert("Ingrese su RUT");
+  localStorage.setItem("usuario", rut);
+  ir("pantallaMenu");
+}
+
+function ir(id) {
+  document.querySelectorAll(".pantalla").forEach(p => p.classList.remove("visible"));
+  document.getElementById(id).classList.add("visible");
+}
+
+function logout() {
+  localStorage.removeItem("usuario");
+  ir("pantallaLogin");
+}
+
+/* RESUMEN (de ejemplo por ahora) */
+document.getElementById("pantallaResumen").addEventListener("click", () => {
+  document.getElementById("listaResumen").innerHTML = `
+    <div class='card'>Contenedor MAEU1234567 — Cliente: Arauco — <button>Reanudar</button></div>
+    <div class='card'>Contenedor SUDU9876543 — Cliente: Foraction — <button>Reanudar</button></div>
+  `;
+});
+
+
+/* ---------------------------------------------------------
+   DATOS DEL CONTENEDOR
+--------------------------------------------------------- */
+function continuarCaptura() {
+  const sigla = cnt_sigla.value.trim().toUpperCase();
+  const num   = cnt_num.value.trim();
+  const dv    = cnt_dv.value.trim();
+
+  if (sigla.length !== 4 || num.length !== 6 || dv.length !== 1) {
+    alert("Formato de contenedor incorrecto. Ejemplo: MRKU 123456-7");
+    return;
+  }
+
+  datosCont = {
+    cliente: dc_cliente.value,
+    linea:   dc_linea.value,
+    contenedor: `${sigla} ${num}-${dv}`,
+    tara:    dc_tara.value,
+    gross:   dc_gross.value,
+    tipo:    dc_tipo.value
+  };
+
+  if (!datosCont.cliente || !datosCont.linea) {
+    alert("Cliente y Línea Naviera son obligatorios.");
+    return;
+  }
+
+  rc_cliente.innerText    = datosCont.cliente;
+  rc_contenedor.innerText = datosCont.contenedor;
+  rc_tara.innerText       = datosCont.tara;
+  rc_gross.innerText      = datosCont.gross;
+  rc_tipo.innerText       = datosCont.tipo;
+
+  ir("pantallaCapturaLotes");
+}
+
+
+/* ---------------------------------------------------------
+   ESCÁNER ZEBRA MC930
+--------------------------------------------------------- */
+const scannerInput = document.getElementById("scannerInput");
+
+scannerInput.addEventListener("keydown", e => {
+  if (e.key === "Enter") {
+    e.preventDefault();
+    procesarScanner();
+  }
+});
+
+function procesarScanner() {
+  const codigo = scannerInput.value.trim();
+  if (!codigo) return;
+  procesarLoteEscaneado(codigo);
+  scannerInput.value = "";
+  setTimeout(() => scannerInput.focus(), 50);
+}
+
+
+/* ---------------------------------------------------------
+   LOTES
+--------------------------------------------------------- */
+function procesarLoteEscaneado(codigo) {
+  const entrega = "E-" + Math.floor(Math.random() * 900 + 100);
+  const peso    = Number((Math.random() * 500).toFixed(1));
+  const volumen = Number((Math.random() * 1.4 + 0.2).toFixed(3));
+
+  ul_lote.innerText    = codigo;
+  ul_entrega.innerText = entrega;
+  ul_peso.innerText    = peso;
+  ul_vol.innerText     = volumen;
+  ultimoLote.style.display = "block";
+
+  registros.push({ lote: codigo, entrega, peso, volumen });
+  actualizarTotales();
+}
+
+function actualizarTotales() {
+  const totalPeso = registros.reduce((t,r)=>t+r.peso,0);
+  const totalVol  = registros.reduce((t,r)=>t+r.volumen,0);
+
+  tot_cant.innerText = registros.length;
+  tot_peso.innerText = totalPeso.toFixed(1);
+  tot_vol.innerText  = totalVol.toFixed(3);
+}
+
+
+/* ---------------------------------------------------------
+   GUARDADO PARCIAL
+--------------------------------------------------------- */
+function guardarParcial() {
+  localStorage.setItem("consolidadoTemp", JSON.stringify({
+    contenedor: datosCont,
+    lotes: registros,
+    fotos: fotos,
+    fecha: new Date().toISOString()
+  }));
+  alert("Guardado parcial realizado.");
+}
+
+
+/* ---------------------------------------------------------
+   MANEJO DE FOTOS (botones Agregar foto)
+--------------------------------------------------------- */
+function agregarFoto(tipo) {
+  let input = document.createElement("input");
+  input.type = "file";
+  input.accept = "image/*";
+  input.capture = "environment";
+
+  input.onchange = () => {
+    if (input.files.length > 0) {
+      fotos[tipo].push(input.files[0]);
+      actualizarPreviews(tipo);
+      actualizarEstadoFotos();
+    }
+  };
+
+  input.click();
+}
+
+function actualizarPreviews(tipo) {
+  const cont = document.getElementById("preview_" + tipo);
+  cont.innerHTML = "";
+
+  fotos[tipo].forEach((file, i) => {
+    cont.innerHTML += `<div style="font-size:12px;">${i+1}. ${file.name}</div>`;
+  });
+
+  if (tipo === "vacio")     count_vacio.innerText     = `${fotos.vacio.length}/1`;
+  if (tipo === "carga")     count_carga.innerText     = `${fotos.carga.length}/2`;
+  if (tipo === "completo")  count_completo.innerText  = `${fotos.completo.length}/2`;
+  if (tipo === "sello")     count_sello.innerText     = `${fotos.sello.length}/2`;
+}
+
+function actualizarEstadoFotos() {
+  actualizarBloqueFotos("vacio",    1, "box_vacio");
+  actualizarBloqueFotos("carga",    2, "box_carga");
+  actualizarBloqueFotos("completo", 2, "box_completo");
+  actualizarBloqueFotos("sello",    2, "box_sello");
+}
+
+function actualizarBloqueFotos(tipo, min, idBox) {
+  const box  = document.getElementById(idBox);
+  const cant = fotos[tipo].length;
+
+  if (cant === 0)       box.className = "fotoBox fotoPendiente";
+  else if (cant < min)  box.className = "fotoBox fotoIncompleta";
+  else                  box.className = "fotoBox fotoOK";
+}
+
+
+/* ---------------------------------------------------------
+   VALIDAR FOTOS ANTES DE GUARDAR
+--------------------------------------------------------- */
+function validarFotos() {
+
+  if (fotos.vacio.length < 1) {
+    alert("Debes subir al menos 1 foto del contenedor vacío.");
+    return false;
+  }
+  if (fotos.carga.length < 2) {
+    alert("Debes subir al menos 2 fotos de la carga.");
+    return false;
+  }
+  if (fotos.completo.length < 2) {
+    alert("Debes subir al menos 2 fotos del contenedor completo.");
+    return false;
+  }
+  if (fotos.sello.length < 2) {
+    alert("Debes subir al menos 2 fotos del contenedor sellado.");
+    return false;
+  }
+  if (!sello_linea.value.trim()) {
+    alert("El sello de línea es obligatorio.");
+    return false;
+  }
+
+  return true;
+}
+
+
+/* ---------------------------------------------------------
+   SUBIR FOTOS AL GAS
+--------------------------------------------------------- */
+function fileToBase64(file) {
+  return new Promise(resolve => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result.split(",")[1]);
+    reader.readAsDataURL(file);
+  });
+}
+
+async function subirGrupo(tipo) {
+  let urls = [];
+
+  for (let i = 0; i < fotos[tipo].length; i++) {
+    let base64 = await fileToBase64(fotos[tipo][i]);
+
+    let payload = {
+      accion: "subirFoto",
+      contenedor: datosCont.contenedor,
+      nombre: tipo.toUpperCase() + "_FOTO_" + (i+1),
+      base64: base64
+    };
+
+    let res = await fetch(URL_GAS, { method:"POST", body: JSON.stringify(payload) });
+    urls.push(await res.text());
+  }
+
+  return urls;
+}
+
+
+/* ---------------------------------------------------------
+   GUARDADO FINAL (con debug)
+--------------------------------------------------------- */
+async function guardarConsolidadoFinal() {
+  try {
+    console.log("👉 Click en Guardar Final");
+
+    // 1) Validar fotos y datos mínimos
+    if (!validarFotos()) {
+      console.log("❌ validarFotos() devolvió false");
+      return;
+    }
+
+    if (!datosCont.contenedor) {
+      alert("Faltan los datos del contenedor.");
+      return;
+    }
+
+    // 2) Subir fotos primero
+    console.log("⏫ Subiendo fotos...");
+
+    const urlsVacio    = await subirGrupo("vacio");
+    const urlsCarga    = await subirGrupo("carga");
+    const urlsCompleto = await subirGrupo("completo");
+    const urlsSello    = await subirGrupo("sello");
+
+    console.log("✅ Fotos subidas");
+
+    // 3) Totales de lotes
+    const totalPeso = registros.reduce((a,b)=>a+b.peso,0);
+    const totalVol  = registros.reduce((a,b)=>a+b.volumen,0);
+
+    const payload = {
+      accion: "guardarConsolidado",
+      supervisor: localStorage.getItem("usuario"),
+
+      cliente: datosCont.cliente,
+      linea:   datosCont.linea,
+      contenedor: datosCont.contenedor,
+      tara:    datosCont.tara,
+      maxgross: datosCont.gross,
+      tipo:    datosCont.tipo,
+
+      totalLotes:   registros.length,
+      totalPeso:    totalPeso,
+      totalVolumen: totalVol,
+
+      selloLinea: sello_linea.value.trim(),
+      selloSAG:   sello_sag.value.trim(),
+
+      fotos: {
+        vacio:    urlsVacio,
+        carga:    urlsCarga,
+        completo: urlsCompleto,
+        sello:    urlsSello
+      },
+
+      lotes: registros
+    };
+
+    console.log("📦 Payload a enviar:", payload);
+
+    // 4) Llamada al GAS
+    const res = await fetch(URL_GAS, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+
+    const txt = await res.text();
+    console.log("📩 Respuesta del GAS:", txt);
+
+    alert("Respuesta del servidor: " + txt);
+
+    if (txt.trim() === "OK") {
+      alert("Consolidado guardado correctamente.");
+      registros = [];
+      fotos = { vacio:[], carga:[], completo:[], sello:[] };
+      ir("pantallaMenu");
+    } else {
+      alert("Error al guardar (no retornó OK): " + txt);
+    }
+
+  } catch (err) {
+    console.error("💥 Error en guardarConsolidadoFinal:", err);
+    alert("Error en JS al guardar: " + err.message);
+  }
+}
+
+/* ---------------------------------------------------------
+   RESUMEN DE LOTES (BOTÓN "Ver resumen de lotes")
+--------------------------------------------------------- */
+function mostrarResumenLotes() {
+  const tabla = document.getElementById("tablaResumen");
+  tabla.innerHTML = "";
+
+  registros.forEach(r => {
+    tabla.innerHTML += `
+      <tr>
+        <td>${r.lote}</td>
+        <td>${r.entrega}</td>
+        <td>${r.peso}</td>
+        <td>${r.volumen}</td>
+      </tr>
+    `;
+  });
+
+  document.getElementById("modalResumen").style.display = "flex";
+}
+
+function cerrarResumen() {
+  document.getElementById("modalResumen").style.display = "none";
+}
+
+</script>
+
+
+</body>
+</html>
+
